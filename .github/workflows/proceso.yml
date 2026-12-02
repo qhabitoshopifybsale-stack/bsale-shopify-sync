@@ -1,9 +1,7 @@
 name: Proceso
 
-# Cada 10 minutos (minutos 2, 12, 22, 32, 42 y 52), y también a mano desde Actions.
+# Se ejecuta a mano desde Actions o desde un disparador externo (cron-job.org) cada 10 minutos.
 on:
-  schedule:
-    - cron: '2,12,22,32,42,52 * * * *'
   workflow_dispatch:
 
 permissions:
