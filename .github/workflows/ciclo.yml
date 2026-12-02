@@ -1,13 +1,9 @@
 name: Ciclo Bsale-Shopify
 
-# Horario (hora UTC; Lima es UTC-5):
-#   de 9 am a 9 pm Lima: cada 30 min
-#   de 9 pm a 9 am Lima: cada 3 horas
-# También se puede correr a mano desde la pestaña Actions.
+# Horario: cada 10 minutos, todo el día (minutos desfasados para evitar las horas en punto)
 on:
   schedule:
-    - cron: '0,30 14-23,0-1 * * *'
-    - cron: '0 2,5,8,11 * * *'
+    - cron: '2,12,22,32,42,52 * * * *'
   workflow_dispatch:
 
 permissions:
