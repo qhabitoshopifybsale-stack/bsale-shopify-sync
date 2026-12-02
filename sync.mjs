@@ -279,18 +279,18 @@ async function setInventoryQuantities(batch) {
 // Escribe historial/AAAA-MM-DDTHH-MM-SS.csv con el valor de Shopify antes y después de la corrida
 function saveBackup(changes, itemBySku) {
   const after = new Map(changes.map((c) => [`${c.sku}|${c.locationId}`, c.quantity]));
-  const rows = [['SKU', 'Antes', 'Despues', 'Ubicacion']];
+  const rows = [['SKU', 'Antes', 'Despues']];
   const seen = new Set();
   for (const [sku, item] of itemBySku) {
     for (const [loc, qty] of item.levels) {
       const key = `${sku}|${loc}`;
       seen.add(key);
-      rows.push([sku, qty, after.has(key) ? after.get(key) : qty, loc]);
+      rows.push([sku, qty, after.has(key) ? after.get(key) : qty]);
     }
   }
   for (const c of changes) {
     const key = `${c.sku}|${c.locationId}`;
-    if (!seen.has(key)) rows.push([c.sku, 'sin nivel', c.quantity, c.locationId]);
+    if (!seen.has(key)) rows.push([c.sku, 'sin nivel', c.quantity]);
   }
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   const dir = path.join(ROOT, 'historial');
