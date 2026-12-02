@@ -1,0 +1,2 @@
+﻿SKU	Antes	Despues
+ANGON-VESTIDO-11194	1	0
