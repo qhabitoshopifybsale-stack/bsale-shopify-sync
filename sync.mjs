@@ -293,11 +293,12 @@ function saveBackup(changes, itemBySku) {
     const key = `${c.sku}|${c.locationId}`;
     if (!seen.has(key)) rows.push([c.sku, 'sin nivel', c.quantity]);
   }
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  // Fecha y hora en Lima, por ejemplo respaldo_2026-12-02_09-43.txt
+  const stamp = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).replace(' ', '_').replace(':', '-');
   const dir = path.join(ROOT, 'historial');
   mkdirSync(dir, { recursive: true });
   // Texto plano, legible en cualquier editor (columnas separadas por tabulador)
-  const file = path.join(dir, `${stamp}.txt`);
+  const file = path.join(dir, `respaldo_${stamp}.txt`);
   writeFileSync(file, '﻿' + rows.map((r) => r.join('\t')).join('\n'), 'utf8');
   return { file, rows };
 }
