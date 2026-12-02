@@ -285,7 +285,8 @@ function saveBackup(changes, itemBySku) {
     for (const [loc, qty] of item.levels) {
       const key = `${sku}|${loc}`;
       seen.add(key);
-      rows.push([sku, qty, after.has(key) ? after.get(key) : qty]);
+      const despues = after.has(key) ? after.get(key) : qty;
+      if (despues !== qty) rows.push([sku, qty, despues]); // solo SKU que cambian
     }
   }
   for (const c of changes) {
