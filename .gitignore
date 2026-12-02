@@ -1,0 +1,19 @@
+# Secretos: nunca se suben
+.env
+.env.*
+!.env.example
+
+# Datos del negocio (SKU, productos, ventas): nunca se suben
+estado/*
+!estado/pedidos.json
+logs/
+comparacion/
+*.csv
+*.xlsx
+
+# Dependencias y temporales
+node_modules/
+*.tmp.mjs
+
+# Respaldo del stock por corrida (se sube a GitHub)
+!historial/

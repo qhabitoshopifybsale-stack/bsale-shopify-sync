@@ -1,0 +1,4 @@
+{
+  "_comentario": "Clave = id de oficina en Bsale; valor = id de ubicación en Shopify. Oficina 1 (Domicilio Fiscal) tiene todo el stock; oficina 2 (Local Comercial) no tiene registros.",
+  "1": "gid://shopify/Location/72563359915"
+}

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparación Bsale ↔ Shopify</title>
+<script src="../lib/xlsx.full.min.js"></script>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --ink:#1d2330; --mute:#6b7280; --line:#e5e7eb;
+          --ok:#15803d; --okbg:#dcfce7; --warn:#b45309; --warnbg:#fef3c7;
+          --err:#b91c1c; --errbg:#fee2e2; --info:#1d4ed8; --infobg:#dbeafe; --gray:#4b5563; --graybg:#f3f4f6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:#111827; color:#fff; padding:16px 24px; display:flex; flex-wrap:wrap; gap:8px 20px; align-items:baseline; }
+  header h1 { font-size:18px; margin:0; }
+  header .meta { color:#9ca3af; font-size:12px; }
+  main { padding:20px 24px; max-width:1400px; margin:0 auto; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:12px; margin-bottom:18px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; cursor:pointer; text-align:left; font:inherit; color:inherit; }
+  .kpi:hover { border-color:#9ca3af; }
+  .kpi.on { outline:2px solid var(--info); }
+  .kpi b { display:block; font-size:22px; }
+  .kpi span { color:var(--mute); font-size:12px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+  .toolbar input, .toolbar select { padding:8px 10px; border:1px solid #d1d5db; border-radius:8px; font:inherit; background:#fff; }
+  .toolbar input { min-width:260px; }
+  .toolbar button { padding:8px 12px; border:1px solid #d1d5db; border-radius:8px; background:#fff; cursor:pointer; font:inherit; }
+  .toolbar .count { color:var(--mute); margin-left:auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:auto; max-height:70vh; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+  th { position:sticky; top:0; background:#f9fafb; font-size:12px; color:var(--mute); text-transform:uppercase; letter-spacing:.03em; }
+  tbody tr { cursor:pointer; }
+  tbody tr:hover { background:#f9fafb; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  td.prod { white-space:normal; min-width:260px; }
+  .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+  .t-ok { background:var(--okbg); color:var(--ok); }
+  .t-dif { background:var(--warnbg); color:var(--warn); }
+  .t-sshop { background:var(--errbg); color:var(--err); }
+  .t-sbs { background:var(--infobg); color:var(--info); }
+  .t-nosku { background:var(--graybg); color:var(--gray); }
+  .none { text-align:center; color:var(--mute); padding:24px; }
+  #detail { position:fixed; top:0; right:0; width:min(460px,100%); height:100%; background:#fff; box-shadow:-6px 0 24px rgba(0,0,0,.12); transform:translateX(100%); transition:transform .2s; overflow:auto; padding:20px; }
+  #detail.open { transform:translateX(0); }
+  #detail h2 { font-size:16px; margin:0 0 4px; }
+  #detail .sub { color:var(--mute); margin-bottom:14px; }
+  #detail .close { float:right; border:0; background:none; font-size:22px; cursor:pointer; color:var(--mute); }
+  .block { border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
+  .block h3 { font-size:13px; margin:0 0 8px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); }
+  .block dl { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:0; }
+  .block dt { color:var(--mute); }
+  .block dd { margin:0; font-variant-numeric:tabular-nums; word-break:break-word; }
+  .action { background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:12px; margin-bottom:12px; }
+  .action b { display:block; margin-bottom:4px; }
+  .foot { color:var(--mute); font-size:12px; margin-top:14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Comparación Bsale ↔ Shopify</h1>
+  <span class="meta" id="meta"></span>
+</header>
+<main>
+  <section class="kpis" id="kpis"></section>
+  <section class="toolbar">
+    <input id="q" type="search" placeholder="Buscar SKU, producto, código de barras…">
+    <select id="estado">
+      <option value="">Todos los estados</option>
+      <option value="Diferente">Diferente</option>
+      <option value="Solo en Shopify">Solo en Shopify</option>
+      <option value="Solo en Bsale">Solo en Bsale</option>
+      <option value="Sincronizado">Sincronizado</option>
+      <option value="Sin SKU en Shopify">Sin SKU en Shopify</option>
+    </select>
+    <button id="excel">Exportar a Excel</button>
+    <span class="count" id="count"></span>
+  </section>
+  <div class="card">
+    <table>
+      <thead><tr>
+        <th>Estado</th><th>SKU</th><th>Nota de SKU</th><th>Producto</th><th>Variante</th>
+        <th class="num">Bsale</th><th class="num">Shopify</th><th class="num">Precio</th>
+      </tr></thead>
+      <tbody id="body"></tbody>
+    </table>
+  </div>
+  <p class="foot" id="foot"></p>
+</main>
+
+<aside id="detail" aria-live="polite"></aside>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const num = (v) => (v === null || v === undefined ? '—' : Number.isInteger(v) ? String(v) : v.toFixed(2));
+const money = (v) => (v === null || v === undefined || v === '' ? '—' : 'S/ ' + Number(v).toFixed(2));
+
+const TAG = {
+  'Sincronizado': ['t-ok', 'Sincronizado'],
+  'Diferente': ['t-dif', 'Diferente'],
+  'Solo en Shopify': ['t-sshop', 'Solo en Shopify'],
+  'Solo en Bsale': ['t-sbs', 'Solo en Bsale'],
+  'Sin SKU en Shopify': ['t-nosku', 'Sin SKU'],
+};
+const tag = (e) =>`<span class="tag ${(TAG[e] || ['t-nosku', e])[0]}">${esc((TAG[e] || [0, e])[1])}</span>`;
+
+const KPI_ORDER = [
+  ['diferentes', 'Diferentes', 'Estado'],
+  ['soloShopify', 'Solo en Shopify', 'Estado'],
+  ['soloBsale', 'Solo en Bsale (con stock)', 'Estado'],
+  ['sincronizados', 'Sincronizados', 'Estado'],
+  ['sinSku', 'Sin SKU', 'Estado'],
+];
+const KPI_TO_STATE = { diferentes: 'Diferente', soloShopify: 'Solo en Shopify', soloBsale: 'Solo en Bsale', sincronizados: 'Sincronizado', sinSku: 'Sin SKU en Shopify' };
+
+let currentState = '';
+let visible = [];
+
+function init() {
+  if (!DATA) { document.body.insertAdjacentHTML('beforeend', '<p style="padding:24px">Sin datos. Ejecuta build-dashboard.mjs.</p>'); return; }
+  $('meta').textContent = `Tienda: ${DATA.tienda} · Oficina Bsale ${DATA.oficinaBsale} · Generado ${new Date(DATA.generado).toLocaleString('es-PE')}`;
+  $('foot').textContent = 'Lectura de ambas plataformas al momento de generar esta página. Para ver datos nuevos, vuelve a generarla.';
+  renderKpis();
+  $('q').addEventListener('input', render);
+  $('estado').addEventListener('change', () => { currentState = $('estado').value; render(); });
+  $('excel').addEventListener('click', exportExcel);
+  $('body').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-i]');
+    if (tr) openDetail(Number(tr.dataset.i));
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(); });
+  render();
+}
+
+function renderKpis() {
+  const k = DATA.kpis;
+  $('kpis').innerHTML = KPI_ORDER.map(([key, label]) => `
+    <button class="kpi" data-state="${esc(KPI_TO_STATE[key])}">
+      <b>${k[key] ?? 0}</b><span>${esc(label)}</span>
+    </button>`).join('') + `
+    <button class="kpi" data-state="" style="cursor:pointer">
+      <b>${k.variantesShopify}</b><span>Variantes en Shopify</span>
+    </button>`;
+  document.querySelectorAll('.kpi').forEach((b) => b.addEventListener('click', () => {
+    currentState = b.dataset.state;
+    $('estado').value = currentState;
+    render();
+  }));
+}
+
+function filtered() {
+  const q = $('q').value.trim().toLowerCase();
+  return DATA.rows.filter((r) => {
+    if (currentState && r.estado !== currentState) return false;
+    if (!q) return true;
+    return [r.sku, r.producto, r.variante, r.barcode, r.talla].join(' ').toLowerCase().includes(q);
+  });
+}
+
+function render() {
+  visible = filtered();
+  const LIMIT = 500;
+  const shown = visible.slice(0, LIMIT);
+  $('count').textContent = `${visible.length} de ${DATA.rows.length} filas` + (visible.length > LIMIT ? ` · mostrando ${LIMIT}, usa búsqueda o filtro` : '');
+  $('body').innerHTML = shown.length ? shown.map((r) => {
+    const i = DATA.rows.indexOf(r);
+    return `<tr data-i="${i}">
+      <td>${tag(r.estado)}</td>
+      <td>${esc(r.sku)}</td>
+      <td class="prod" style="font-size:12px;color:var(--mute)">${esc(r.nota || '')}</td>      <td class="prod">${esc(r.producto || '—')}</td>
+      <td>${esc(r.variante || r.talla || '—')}</td>
+      <td class="num">${num(r.bsaleDisponible)}</td>
+      <td class="num">${num(r.shopifyCantidad)}</td>
+      <td class="num">${money(r.precio)}</td>
+    </tr>`;
+  }).join('') : '<tr><td class="none" colspan="8">Sin resultados con este filtro.</td></tr>';
+}
+
+function row(label, value) { return `<dt>${esc(label)}</dt><dd>${esc(value ?? '—')}</dd>`; }
+
+function openDetail(i) {
+  const r = DATA.rows[i];
+  if (!r) return;
+  const ubic = (r.shopifyUbicaciones || []).map((u) => `${esc(u.nombre)}: ${num(u.cantidad)}`).join('<br>') || '—';
+  const shopifyUrl = r.handle ? `https://${DATA.tienda}/products/${r.handle}` : null;
+  $('detail').innerHTML = `
+    <button class="close" aria-label="Cerrar" onclick="closeDetail()">×</button>
+    <h2>${esc(r.producto || r.sku)}</h2>
+    <div class="sub">${esc(r.variante || '')}${r.sku ? ' · SKU ' + esc(r.sku) : ''}</div>
+    <p>${tag(r.estado)}</p>
+    <div class="action"><b>Acción sugerida</b>${esc(r.accion)}</div>
+    ${r.nota ? `<div class="block"><h3>Nota de SKU</h3>${esc(r.nota)}</div>` : ''}
+    <div class="block"><h3>Bsale (oficina ${esc(DATA.oficinaBsale)})</h3>
+      <dl>
+        ${row('Disponible', num(r.bsaleDisponible))}
+        ${row('Cantidad', num(r.bsaleCantidad))}
+        ${row('Reservado', num(r.bsaleReservado))}
+        ${row('Talla', r.talla)}
+        ${row('Código de barras', r.barcode)}
+        ${row('ID variante', r.bsaleVarianteId)}
+        ${row('ID producto', r.bsaleProductoId)}
+      </dl></div>
+    <div class="block"><h3>Shopify</h3>
+      <dl>
+        ${row('Disponible en tienda', num(r.shopifyCantidad))}
+        ${row('Precio', money(r.precio))}
+        ${row('Estado del producto', r.estadoProducto)}
+        ${row('Proveedor / marca', r.proveedor)}
+        ${row('Inventario rastreado', r.tracked === null ? '—' : r.tracked ? 'Sí' : 'No')}
+        ${row('Ubicaciones', null)}
+      </dl>
+      <div style="margin-top:6px">${ubic}</div>
+      ${shopifyUrl ? `<p style="margin:10px 0 0"><a href="${esc(shopifyUrl)}" target="_blank" rel="noopener">Ver producto en la tienda</a></p>` : ''}
+    </div>
+    <p class="foot">Diferencia: ${r.bsaleDisponible === null || r.shopifyCantidad === null ? '—' : num(Number(r.shopifyCantidad) - Number(r.bsaleDisponible))} (Shopify − Bsale)</p>`;
+  $('detail').classList.add('open');
+}
+
+function closeDetail() { $('detail').classList.remove('open'); }
+
+function exportExcel() {
+  if (typeof XLSX === 'undefined') { alert('No se cargó la librería de Excel (lib/xlsx.full.min.js).'); return; }
+  const data = visible.map((r) => ({
+    'Estado': r.estado,
+    'SKU': r.sku,
+    'Nota de SKU': r.nota || '',
+    'Producto': r.producto || '',
+    'Variante': r.variante || r.talla || '',
+    'Código de barras': r.barcode || '',
+    'Bsale (disponible)': r.bsaleDisponible ?? '',
+    'Shopify (disponible)': r.shopifyCantidad ?? '',
+    'Diferencia (Shopify − Bsale)': r.bsaleDisponible === null || r.shopifyCantidad === null ? '' : Number(r.shopifyCantidad) - Number(r.bsaleDisponible),
+    'Precio': r.precio ?? '',
+    'Estado del producto': r.estadoProducto || '',
+    'Acción sugerida': r.accion || '',
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  ws['!cols'] = [18, 26, 60, 50, 22, 18, 18, 18, 22, 10, 18, 40].map((w) => ({ wch: w }));
+  ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { c: 0, r: 0 }, e: { c: 11, r: Math.max(data.length, 1) } }) };
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Comparación');
+  XLSX.writeFile(wb, 'comparacion_bsale_shopify.xlsx');
+}
+
+init();
+</script>
+</body>
+</html>
