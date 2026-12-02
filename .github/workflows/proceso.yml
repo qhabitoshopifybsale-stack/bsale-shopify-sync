@@ -1,6 +1,6 @@
-name: Ciclo Bsale-Shopify
+name: Proceso
 
-# Horario: cada 10 minutos, todo el día (minutos 2, 12, 22, 32, 42 y 52)
+# Horario: cada 10 minutos, todo el dÃ­a (minutos 2, 12, 22, 32, 42 y 52)
 on:
   schedule:
     - cron: '2,12,22,32,42,52 * * * *'
@@ -34,8 +34,8 @@ jobs:
       - name: Pedidos web a Bsale
         run: node pedidos.mjs
 
-      # Solo si los pedidos salieron bien: si no, Bsale no tendrÃ­a el descuento
-      # y el stock de la web se sobrescribirÃ­a con un valor que no incluye esas ventas
+      # Solo si los pedidos salieron bien: si no, Bsale no tendrÃƒÂ­a el descuento
+      # y el stock de la web se sobrescribirÃƒÂ­a con un valor que no incluye esas ventas
       - name: Stock de Bsale a Shopify
         if: success()
         run: node sync.mjs
