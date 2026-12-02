@@ -1,7 +1,9 @@
 name: Proceso
 
-# Ejecución manual desde la pestaña Actions.
+# Cada 10 minutos (minutos 2, 12, 22, 32, 42 y 52), y también a mano desde Actions.
 on:
+  schedule:
+    - cron: '2,12,22,32,42,52 * * * *'
   workflow_dispatch:
 
 permissions:
