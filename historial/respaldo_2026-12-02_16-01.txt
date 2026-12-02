@@ -1,0 +1,2 @@
+﻿SKU	Antes	Despues
+JP-VESTIDO-11800	1	0
