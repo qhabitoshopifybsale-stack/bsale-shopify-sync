@@ -1,0 +1,2 @@
+﻿SKU	Antes	Despues
+MP-ZAPATILLAS-12691	1	0
