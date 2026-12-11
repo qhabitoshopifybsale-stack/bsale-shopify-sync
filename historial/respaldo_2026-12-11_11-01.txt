@@ -1,0 +1,2 @@
+﻿SKU	Antes	Despues
+DAPER-SANDALIAS-12779	1	0
