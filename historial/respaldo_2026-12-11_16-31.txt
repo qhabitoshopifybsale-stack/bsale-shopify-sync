@@ -1,0 +1,2 @@
+﻿SKU	Antes	Despues
+ADRIL-TOP-12264	1	0
