@@ -1,0 +1,2 @@
+﻿SKU	Antes	Despues
+ROMAZ-TOP-12346	1	0
