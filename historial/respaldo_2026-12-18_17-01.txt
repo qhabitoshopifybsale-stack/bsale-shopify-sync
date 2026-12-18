@@ -1,0 +1,2 @@
+﻿SKU	Antes	Despues
+JEWE-TOP-11010	1	0
