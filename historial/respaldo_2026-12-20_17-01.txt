@@ -1,0 +1,2 @@
+﻿SKU	Antes	Despues
+VL-SANDALIAS-11781	1	0
