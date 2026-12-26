@@ -1,0 +1,2 @@
+﻿SKU	Antes	Despues
+ACP-TOP-8539	1	0
