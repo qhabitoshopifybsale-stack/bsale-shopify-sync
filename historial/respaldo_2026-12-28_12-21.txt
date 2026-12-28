@@ -1,0 +1,2 @@
+﻿SKU	Antes	Despues
+FIGO-VESTIDO-12574	0	1
