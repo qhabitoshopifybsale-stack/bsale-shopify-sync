@@ -1,0 +1,2 @@
+﻿SKU	Antes	Despues
+AT-BLUSA-12112	1	0
