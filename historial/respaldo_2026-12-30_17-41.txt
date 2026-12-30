@@ -1,0 +1,2 @@
+﻿SKU	Antes	Despues
+MGL-TOP-11077	1	0
